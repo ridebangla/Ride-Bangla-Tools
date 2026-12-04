@@ -256,5 +256,6 @@ document.getElementById("aiImprove").addEventListener("click", function() {
   RB_AI.aiButton(btn, "improve-text", function() { return 'Improve the following text — fix grammar, clarity and flow, keep the meaning and the language. Return ONLY the improved text, no explanations or commentary: ' + ta.value; }, function(result) { ta.value = result; ta.dispatchEvent(new Event("input")); });
 });
 </script>
+<script src="/release-gate.js" data-target="tools" defer></script>
 </body>
 </html>
