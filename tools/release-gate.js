@@ -50,6 +50,25 @@
     el.appendChild(box); el.appendChild(b);
     document.body.appendChild(el);
   }
+  var sent = 0, seen = {};
+  function report(kind, err) {
+    try {
+      if (sent >= 5) return;
+      var msg = String((err && err.message) || err || "Unknown error").slice(0, 500);
+      if (seen[kind + msg]) return; seen[kind + msg] = 1; sent++;
+      fetch("https://firestore.googleapis.com/v1/projects/ride-bangla-app/databases/(default)/documents/app_issue_reports", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields: {
+          app: { stringValue: TARGET }, kind: { stringValue: kind }, message: { stringValue: msg },
+          stack: { stringValue: String((err && err.stack) || "").slice(0, 1500) },
+          route: { stringValue: String(location.pathname).slice(0, 200) }, platform: { stringValue: "web" },
+          version: { stringValue: "" }, status: { stringValue: "open" }, createdAt: { stringValue: new Date().toISOString() }
+        } })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  window.addEventListener("error", function (e) { report("error", e.error || e.message); });
+  window.addEventListener("unhandledrejection", function (e) { report("unhandled_rejection", e.reason); });
   function hide() { var el = document.getElementById("rb-release-gate"); if (el) el.remove(); }
   function load() {
     fetch(URL).then(function (r) { if (r.status === 404) { hide(); var n = document.getElementById("rb-notice"); if (n) n.remove(); return; } if (!r.ok) return; return r.json().then(function (b) {
